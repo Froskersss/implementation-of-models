@@ -13,13 +13,26 @@ plt.show()
 #print(y)         
 class LinearRegression:
 
-    def model(self,x,theta):
-        x_ones = np.ones((m,1))
-        X = np.hstack((x_ones,x))
-        plt.plot(x, X @ theta, "r-", label = "predictions")
-        return X @ theta
+    def modelfit(self, x, theta):
+        plt.figure(figsize=(10, 6))
+        plt.scatter(x, self.original_y, alpha=0.5, label='Original Data')
+        
+        x_sorted = np.sort(x, axis=0)
+        x_normalized = (x_sorted - self.x_mean) / self.x_std
+        x_ones = np.ones((len(x_sorted), 1))
+        X = np.hstack((x_ones, x_normalized))
+        y_pred = X @ theta + self.y_mean
+        
+        plt.plot(x_sorted, y_pred, color='red', linewidth=2, label='Best Fit Line')
+        plt.xlabel('X')
+        plt.ylabel('Y')
+        plt.title('Linear Regression: Best Fit Line')
+        plt.legend()
+        plt.show()
+        
+        
 
-    def gradient_descent(self,x,y,theta,learning_rate,epochs):
+    def gradient_descent(self,x,y,learning_rate,epochs):
         theta = np.zeros((2,1))
         m = len(x)
         
@@ -52,8 +65,11 @@ class LinearRegression:
         self.y_mean = y_mean
         return theta
     
-    def fit(self,x,y,learning_rate=0.0000001,epochs=1000000):
-        self.theta = self.gradient_descent(x,y,None,learning_rate,epochs)
+    def fit(self,x,y,learning_rate=0.001,epochs=1000):
+        self.original_y = y  # Store original y for plotting
+        self.theta = self.gradient_descent(x,y,learning_rate,epochs)
+        theta = self.theta
+        return theta
 
     def predict(self,x):
         if isinstance(x, (int, float)):
@@ -66,12 +82,16 @@ class LinearRegression:
         x_ones = np.ones((len(x), 1))
         X = np.hstack((x_ones, x_normalized))
         
-        return X @ self.theta + self.y_mean
+        fittedValues = X @ self.theta + self.y_mean
+        return fittedValues
     
 
 #creating an instance of the LinearRegression class
 regressor = LinearRegression()
 regressor.fit(x,y)
-regressor.predict(43)
+regressor.predict(10)
+
+# Display final best fit line
+regressor.modelfit(x, regressor.theta)
 
 
